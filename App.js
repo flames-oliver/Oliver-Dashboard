@@ -1,4 +1,5 @@
-
+npx expo install react-dom react-native-web
+npm install -D gh-pages
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, ScrollView,
