@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Garage Log">
+<meta name="theme-color" content="#0b110e">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Garage Log</title>
+<style>
+:root{--bg:#0b110e;--ink:#f4f7f2;--mute:#a3b3a8;--line:rgba(255,255,255,.14);--or:#ff8a1f;--red:#ff4040;--gr:#34e89e;--lg:#9af5cf;--bar:rgba(255,255,255,.12);font-family:"Avenir Next","SF Pro Display",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{min-height:100%;background:var(--bg)}
+body{margin:0 auto;max-width:640px;color:var(--ink);padding:calc(env(safe-area-inset-top,0px) + 16px) 14px calc(110px + env(safe-area-inset-bottom,0px));font-size:16px;line-height:1.4}
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.blobs i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(70px);opacity:.5;animation:drift 24s ease-in-out infinite alternate}
+.blobs i:nth-child(1){background:var(--or);top:-22vmax;left:-22vmax}
+.blobs i:nth-child(2){background:var(--red);right:-28vmax;top:28vh;animation-duration:30s}
+.blobs i:nth-child(3){background:var(--gr);bottom:-30vmax;left:-12vmax;opacity:.38;animation-duration:36s}
+@keyframes drift{to{transform:translate(14vw,9vh) scale(1.18)}}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+h1{font:800 28px/1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;margin:0}
+h2{font:700 19px/1.1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;margin:0 0 12px}
+.sub{color:var(--mute);font-size:14px;margin:3px 0 0}
+.card,nav{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 55%,rgba(255,255,255,.1));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.4),inset -1px -1px 0 rgba(255,255,255,.08),inset 0 0 22px rgba(255,255,255,.06),0 14px 36px rgba(0,0,0,.35)}
+.card{border-radius:26px;padding:16px;margin-bottom:12px;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 70% at 15% 0%,rgba(255,255,255,.2),transparent 55%);pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat b{display:block;font-size:24px;font-weight:800}.stat span{color:var(--mute);font-size:13px}
+input,select{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:var(--or);box-shadow:0 0 0 3px rgba(255,138,31,.3)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;padding:0;border:0;margin:10px 0;background:linear-gradient(90deg,#ff4040,#ff8a1f 50%,#34e89e) 0/var(--p,0%) 100% no-repeat,var(--bar)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.95);border:5px solid var(--or);box-shadow:0 0 14px rgba(255,138,31,.8)}
+input[type=checkbox]{width:auto;margin:0 8px 0 0;accent-color:var(--gr)}
+label.chk{display:flex;align-items:center;margin-bottom:10px;color:var(--mute)}
+label{color:var(--mute);font-size:14px}
+button{font:inherit;font-weight:800;border:0;border-radius:16px;padding:13px 14px;background:linear-gradient(135deg,#ffa23f,#ff5a2a);color:#1d0e03;cursor:pointer;width:100%;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 8px 22px rgba(255,100,30,.4);transition:transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+button:active{transform:scale(.94)}
+button.ghost{background:rgba(255,255,255,.1);color:var(--ink);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+button.x{width:auto;background:none;box-shadow:none;color:var(--mute);padding:2px 8px;font-size:22px;line-height:1}
+button.x:active{color:var(--red)}
+:focus-visible{outline:3px solid var(--gr);outline-offset:2px}
+.item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}.item small{color:var(--mute);display:block}
+.bar{height:10px;background:var(--bar);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background-image:linear-gradient(90deg,#ff4040,#ff8a1f 50%,#34e89e);background-repeat:no-repeat}
+.empty{color:var(--mute);padding:6px 0}
+.gauge{text-align:center}.gauge svg{width:100%;max-width:380px}
+.gauge .big{font:800 40px/1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;text-shadow:0 0 22px rgba(255,138,31,.6)}
+.sweep{transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)}
+.needle{transform-origin:110px 110px;transition:transform 1.1s cubic-bezier(.3,1.25,.4,1)}
+.enter>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes rise{from{opacity:0;transform:translate(var(--dx,0),16px) scale(.97)}}
+summary{display:flex;gap:12px;align-items:center;list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+summary img{width:64px;height:64px;object-fit:cover;border-radius:14px;flex:none}summary>div{flex:1;min-width:0}summary small{color:var(--mute);display:block}
+.part{padding:10px 0;border-top:1px solid var(--line)}.part:first-of-type{border-top:0}.pd{padding-top:8px;font-size:15px}.pd p{margin:6px 0}
+.scan{position:relative;border-radius:18px;overflow:hidden}.scan img{width:100%;display:block;max-height:300px;object-fit:cover}
+.scan::after{content:"";position:absolute;left:0;right:0;height:4px;background:linear-gradient(90deg,transparent,var(--gr),transparent);box-shadow:0 0 20px var(--gr);animation:scan 1.5s ease-in-out infinite alternate}
+@keyframes scan{from{top:0}to{top:calc(100% - 4px)}}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:616px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:28px}
+.pill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/5);border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,138,31,.28));box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(255,100,30,.35);transform:translateX(calc(var(--i,0)*100%));transition:transform .55s cubic-bezier(.3,1.35,.4,1)}
+nav button{position:relative;background:none;box-shadow:none;color:var(--mute);padding:9px 2px 7px;border-radius:22px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:#fff}nav button.on svg{stroke:#ffe1c2}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:14px;opacity:0;transition:opacity .25s;pointer-events:none;font-size:14px;font-weight:700}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<header><svg width="38" height="38" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="#ff8a1f" stroke-width="4"/><path d="M17 4a13 13 0 0 1 13 13" fill="none" stroke="#34e89e" stroke-width="4" stroke-linecap="round"/></svg><div><h1>Garage Log</h1><p class="sub" id="date"></p></div></header>
+<main id="view"></main>
+<nav id="nav"><i class="pill"></i>
+<button class="tab" data-act="tab" data-tab="today"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>Income</button>
+<button class="tab" data-act="tab" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10.5V16c3 2.5 9 2.5 12 0v-5.5"/></svg>Learning</button>
+<button class="tab" data-act="tab" data-tab="fixes"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Fixes</button>
+<button class="tab" data-act="tab" data-tab="parts"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Parts</button>
+<button class="tab" data-act="tab" data-tab="targets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg>Targets</button>
+</nav>
+<div id="toast" role="status"></div>
+<script>
+const KEY='garageLog.v1';
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>fmt(new Date());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)};
+const weekStart=s=>addDays(s,-((parse(s).getDay()+6)%7));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const defaults=()=>({currency:'$',targets:{daily:100,monthly:2000,studyWeek:7,fixesMonth:20},income:[],study:[],fixes:[],
+skills:['Engine basics','Brakes','Suspension & steering','Electrical & diagnostics','Transmission & clutch','Tools & workshop safety'].map(name=>({id:uid(),name,pct:0}))});
+let S=defaults(),tab='today';
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S={...defaults(),...r,targets:{...defaults().targets,...r.targets}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+const money=n=>S.currency+Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+const sumIn=(from,to)=>S.income.filter(e=>e.date>=from&&e.date<=to).reduce((a,e)=>a+e.amount,0);
+const hrsIn=from=>S.study.filter(e=>e.date>=from).reduce((a,e)=>a+e.hours,0);
+const pctOf=(v,t)=>t>0?Math.round(v/t*100):0;
+const bar=(v,t)=>{const w=Math.min(pctOf(v,t),100);return`<div class="bar"><i style="width:${w}%;background-size:${w?10000/w:100}% 100%"></i></div>`};
+const recent=a=>[...a].sort((x,y)=>y.date.localeCompare(x.date)||y.ts-x.ts);
+const streak=()=>{const d=new Set(S.study.map(s=>s.date));let c=today();if(!d.has(c))c=addDays(c,-1);let n=0;while(d.has(c)){n++;c=addDays(c,-1)}return n};
+
+function gauge(val,target){
+  const p=target>0?val/target:0,f=Math.min(p,1),ang=-90+f*180,arc='M20 110A90 90 0 0 1 200 110';
+  let ticks='';for(let i=0;i<=10;i++){const a=(-180+i*18)*Math.PI/180;
+    ticks+=`<line x1="${110+80*Math.cos(a)}" y1="${110+80*Math.sin(a)}" x2="${110+(i%5?85:75)*Math.cos(a)}" y2="${110+(i%5?85:75)*Math.sin(a)}" stroke="var(--mute)" stroke-width="2" stroke-linecap="round"/>`}
+  return`<div class="gauge"><svg viewBox="0 0 220 124" role="img" aria-label="Today's income is ${pctOf(val,target)} percent of the daily target">
+<defs><linearGradient id="gg" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="200" y2="0"><stop offset="0" stop-color="#ff4040"/><stop offset=".5" stop-color="#ff8a1f"/><stop offset="1" stop-color="#34e89e"/></linearGradient><filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<path d="${arc}" pathLength="100" fill="none" stroke="var(--bar)" stroke-width="12" stroke-linecap="round"/>
+<path class="sweep" data-to="${f*100}" d="${arc}" pathLength="100" fill="none" stroke="url(#gg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${f*100} 100" filter="url(#gl)"/>
+${ticks}<line class="needle" data-to="${ang}" x1="110" y1="110" x2="110" y2="36" stroke="#fff" stroke-width="3" stroke-linecap="round" filter="url(#gl)" style="transform:rotate(${ang}deg)"/>
+<circle cx="110" cy="110" r="8" fill="#0b110e" stroke="var(--or)" stroke-width="3"/></svg>
+<div class="big" data-n="${val}" data-f="m">${money(val)}</div><p class="sub" style="margin-top:6px">${target>0?(p>=1?`Target hit · ${money(target)} goal`:`${pctOf(val,target)}% of today's ${money(target)} target`):'Set a daily target in Targets'}</p></div>`}
+
+function chart(){
+  const t=today(),days=[];for(let i=13;i>=0;i--){const d=addDays(t,-i);days.push({d,v:sumIn(d,d)})}
+  const max=Math.max(S.targets.daily,...days.map(x=>x.v),1),H=90,W=14*22,g=S.targets.daily;
+  const bars=days.map((x,i)=>{const h=x.v/max*H;return`<rect x="${i*22+3}" y="${H-h}" width="16" height="${h}" rx="3" fill="${g>0&&x.v>=g?'var(--gr)':'var(--or)'}"/><text x="${i*22+11}" y="${H+14}" font-size="9" text-anchor="middle" fill="var(--mute)">${parse(x.d).getDate()}</text>`}).join('');
+  const ty=H-g/max*H;
+  return`<svg viewBox="0 0 ${W} ${H+18}" style="width:100%" role="img" aria-label="Income for the last 14 days">${bars}<line x1="0" x2="${W}" y1="${ty}" y2="${ty}" stroke="var(--lg)" stroke-dasharray="4 3"/></svg>`}
+
+function radar(){
+  const n=S.skills.length;if(n<3)return'';
+  const c=150,cy=110,R=78,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c+r*Math.cos(a),cy+r*Math.sin(a)]},j=a=>a.map(v=>v.toFixed(1)).join(',');
+  const poly=r=>S.skills.map((_,i)=>j(pt(i,r))).join(' ');
+  const rings=[.25,.5,.75,1].map(k=>`<polygon points="${poly(R*k)}" fill="none" stroke="var(--line)"/>`).join('');
+  const axes=S.skills.map((_,i)=>{const[x,y]=pt(i,R);return`<line x1="${c}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`}).join('');
+  const dots=S.skills.map((k,i)=>{const[x,y]=pt(i,R*k.pct/100);return`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--gr)"/>`}).join('');
+  const labels=S.skills.map((k,i)=>{const[x,y]=pt(i,R+14);return`<text x="${x}" y="${y+3}" font-size="9.5" fill="var(--mute)" text-anchor="${x<c-5?'end':x>c+5?'start':'middle'}">${esc(k.name.length>11?k.name.slice(0,10)+'…':k.name)}</text>`}).join('');
+  return`<div class="card"><h2>Skill map</h2><svg viewBox="0 0 300 220" style="width:100%" role="img" aria-label="Radar chart of skill progress">${rings}${axes}<polygon points="${S.skills.map((k,i)=>j(pt(i,R*k.pct/100))).join(' ')}" fill="rgba(255,138,31,.35)" stroke="var(--or)" stroke-width="2"/>${dots}${labels}</svg></div>`}
+
+function vToday(){
+  const t=today(),td=S.targets,mo=t.slice(0,7)+'-01',wk=weekStart(t),pd=parse(t),dim=new Date(pd.getFullYear(),pd.getMonth()+1,0).getDate(),dn=pd.getDate(),ms=sumIn(mo,t),proj=ms/dn*dim,left=dim-dn+1,need=Math.max(0,(td.monthly-ms)/left);
+  const list=recent(S.income).slice(0,10).map(e=>`<div class="item"><div><b>${money(e.amount)}</b><small>${esc(e.note||'Income')} · ${e.date}</small></div><button class="x" data-act="delIncome" data-id="${e.id}" aria-label="Delete entry">×</button></div>`).join('')||'<div class="empty">No income logged yet. Add today\'s first job below.</div>';
+  return`<div class="card">${gauge(sumIn(t,t),td.daily)}</div>
+<div class="stats card"><div class="stat"><b data-n="${sumIn(wk,t)}" data-f="m">${money(sumIn(wk,t))}</b><span>This week</span></div><div class="stat"><b data-n="${sumIn(mo,t)}" data-f="m">${money(sumIn(mo,t))}</b><span>This month${td.monthly?` · ${pctOf(sumIn(mo,t),td.monthly)}% of target`:''}</span></div></div>
+<div class="card"><h2>Month pace</h2><div class="stats"><div class="stat"><b>${money(Math.round(proj))}</b><span>projected by month end</span></div><div class="stat"><b>${td.monthly>0?(td.monthly>ms?money(Math.round(need)):'Done'):'No target'}</b><span>${td.monthly>0?(td.monthly>ms?`needed per day, ${left} day${left==1?'':'s'} left`:'monthly target reached'):'set one in Targets'}</span></div></div></div>
+<div class="card"><h2>Add income</h2><div class="row"><input id="inAmt" type="number" inputmode="decimal" placeholder="Amount"><input id="inDate" type="date" value="${t}"></div><input id="inNote" placeholder="Where from (e.g. brake job, tips)"><button data-act="addIncome">Add income</button></div>
+<div class="card"><h2>Last 14 days</h2>${chart()}<div class="sub" style="margin:4px 0 0">Dashed line is your daily target. Red bars hit it.</div></div>
+<div class="card"><h2>Recent income</h2>${list}</div>`}
+
+function vLearn(){
+  const t=today(),avg=S.skills.length?Math.round(S.skills.reduce((a,s)=>a+s.pct,0)/S.skills.length):0,wk=hrsIn(weekStart(t));
+  const skills=S.skills.map(s=>`<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(s.name)}</b><span style="flex:0 0 auto"><span id="p${s.id}">${s.pct}</span>% <button class="x" data-act="delSkill" data-id="${s.id}" aria-label="Remove skill">×</button></span></div><input type="range" min="0" max="100" step="5" value="${s.pct}" style="--p:${s.pct}%" data-skill="${s.id}" aria-label="${esc(s.name)} progress"></div>`).join('')||'<div class="empty">Add the first skill you are learning.</div>';
+  const log=recent(S.study).slice(0,8).map(e=>{const s=S.skills.find(k=>k.id===e.skill);return`<div class="item"><div><b>${e.hours} h${s?' · '+esc(s.name):''}</b><small>${esc(e.note||'Study')} · ${e.date}</small></div><button class="x" data-act="delStudy" data-id="${e.id}" aria-label="Delete entry">×</button></div>`}).join('')||'<div class="empty">No study time logged yet.</div>';
+  return`<div class="stats card"><div class="stat"><b>${avg}%</b><span>Overall mastery</span></div><div class="stat"><b>${streak()} day${streak()==1?'':'s'}</b><span>Study streak</span></div></div>
+<div class="card"><h2>Study hours this week</h2><b>${wk} of ${S.targets.studyWeek} h</b>${bar(wk,S.targets.studyWeek)}</div>
+${radar()}<div class="card"><h2>Skills</h2>${skills}<div class="row"><input id="skName" placeholder="New skill (e.g. Air conditioning)" style="margin:0"><button data-act="addSkill" style="flex:0 0 90px">Add</button></div></div>
+<div class="card"><h2>Log study time</h2><div class="row"><input id="stHrs" type="number" inputmode="decimal" step="0.25" placeholder="Hours"><select id="stSkill"><option value="">No specific skill</option>${S.skills.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div><input id="stNote" placeholder="What did you learn?"><button data-act="logStudy">Log study time</button></div>
+<div class="card"><h2>Recent study</h2>${log}</div>`}
+
+function vFixes(){
+  const t=today(),f=S.fixes,mo=f.filter(x=>x.date>=t.slice(0,7)+'-01').length,solo=f.length?Math.round(f.filter(x=>x.solo).length/f.length*100):0,avg=f.length?Math.round(f.reduce((a,x)=>a+x.mins,0)/f.length):0;
+  return`<div class="stats card"><div class="stat"><b>${f.length}</b><span>Problems solved</span></div><div class="stat"><b>${mo}${S.targets.fixesMonth?' / '+S.targets.fixesMonth:''}</b><span>This month</span></div><div class="stat"><b>${solo}%</b><span>Solved on my own</span></div><div class="stat"><b>${avg} min</b><span>Average time</span></div></div>
+<div class="card"><h2>Log a problem</h2><div class="row"><input id="fxCar" placeholder="Vehicle (e.g. 2012 Corolla)"><input id="fxDate" type="date" value="${t}"></div><input id="fxProb" placeholder="Symptom or problem"><input id="fxCause" placeholder="Cause you found"><input id="fxFix" placeholder="How it was fixed"><input id="fxMins" type="number" inputmode="numeric" placeholder="Minutes it took"><label class="chk"><input id="fxSolo" type="checkbox">I solved it on my own</label><button data-act="addFix">Save problem</button></div>
+<div class="card"><h2>Problem history</h2><input id="q" type="search" placeholder="Search by vehicle, symptom or fix"><div id="fixList"></div></div>`}
+
+function drawFixList(){
+  const q=($('#q').value||'').toLowerCase(),l=recent(S.fixes).filter(x=>[x.car,x.prob,x.cause,x.fix].join(' ').toLowerCase().includes(q));
+  $('#fixList').innerHTML=l.map(x=>`<div class="item"><div><b>${esc(x.prob)}</b><small>${esc(x.car||'Vehicle not noted')} · ${x.date} · ${x.mins} min · ${x.solo?'on my own':'with help'}</small>${x.cause?`<div>Cause: ${esc(x.cause)}</div>`:''}${x.fix?`<div>Fix: ${esc(x.fix)}</div>`:''}</div><button class="x" data-act="delFix" data-id="${x.id}" aria-label="Delete entry">×</button></div>`).join('')||`<div class="empty">${S.fixes.length?'Nothing matches that search.':'No problems logged yet. Save your first fix above.'}</div>`}
+
+function vTargets(){
+  const t=today(),td=S.targets,mo=t.slice(0,7)+'-01',fx=S.fixes.filter(x=>x.date>=mo).length,rows=[
+  ['Daily income',sumIn(t,t),td.daily,money],['Monthly income',sumIn(mo,t),td.monthly,money],['Study hours this week',hrsIn(weekStart(t)),td.studyWeek,v=>v+' h'],['Problems solved this month',fx,td.fixesMonth,v=>v]];
+  return`<div class="card"><h2>Progress</h2>${rows.map(r=>`<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${r[0]}</span><b style="flex:0 0 auto">${r[3](r[1])} / ${r[3](r[2])}</b></div>${bar(r[1],r[2])}</div>`).join('')}</div>
+<div class="card"><h2>Set targets</h2><label>Currency symbol<input id="tCur" value="${esc(S.currency)}" maxlength="4"></label><label>Daily income<input id="tDay" type="number" inputmode="decimal" value="${td.daily}"></label><label>Monthly income<input id="tMon" type="number" inputmode="decimal" value="${td.monthly}"></label><label>Study hours per week<input id="tStu" type="number" inputmode="decimal" value="${td.studyWeek}"></label><label>Problems solved per month<input id="tFix" type="number" inputmode="numeric" value="${td.fixesMonth}"></label><button data-act="saveTargets">Save targets</button></div>
+<div class="card"><h2>Smart part recognition</h2><p class="sub" style="margin:0 0 10px">Add an Anthropic API key for accurate recognition of any part. Photos are then sent to Anthropic and usage is billed to your key. Without a key, a free on-device scan runs and photos never leave your phone.</p><input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..." value="${esc(S.apiKey||'')}"><button data-act="saveKey">Save key</button></div>
+<div class="card"><h2>Backup</h2><p class="sub" style="margin-top:0">Your data lives only on this device. Export a backup now and then.</p><div class="row"><button class="ghost" data-act="export">Export backup</button><button class="ghost" data-act="import">Import backup</button></div><input id="file" type="file" accept="application/json" hidden></div>`}
+
+const num=id=>parseFloat($(id).value);
+const A={
+tab(el){const n=el.dataset.tab;go(n,order.indexOf(n)>order.indexOf(tab)?1:-1)},
+addIncome(){const a=num('#inAmt');if(!(a>0))return toast('Enter an amount above 0');S.income.push({id:uid(),ts:Date.now(),date:$('#inDate').value||today(),amount:a,note:$('#inNote').value.trim()});save();render();toast('Income added')},
+delIncome(el){if(confirm('Delete this income entry?')){S.income=S.income.filter(e=>e.id!==el.dataset.id);save();render()}},
+addSkill(){const n=$('#skName').value.trim();if(!n)return toast('Type a skill name');S.skills.push({id:uid(),name:n,pct:0});save();render()},
+delSkill(el){if(confirm('Remove this skill?')){S.skills=S.skills.filter(s=>s.id!==el.dataset.id);save();render()}},
+logStudy(){const h=num('#stHrs');if(!(h>0))return toast('Enter hours above 0');S.study.push({id:uid(),ts:Date.now(),date:today(),hours:h,skill:$('#stSkill').value,note:$('#stNote').value.trim()});save();render();toast('Study time logged')},
+delStudy(el){S.study=S.study.filter(e=>e.id!==el.dataset.id);save();render()},
+addFix(){const p=$('#fxProb').value.trim();if(!p)return toast('Describe the problem first');S.fixes.push({id:uid(),ts:Date.now(),date:$('#fxDate').value||today(),car:$('#fxCar').value.trim(),prob:p,cause:$('#fxCause').value.trim(),fix:$('#fxFix').value.trim(),mins:Math.max(0,parseInt($('#fxMins').value)||0),solo:$('#fxSolo').checked});save();render();toast('Problem saved')},
+delFix(el){if(confirm('Delete this problem?')){S.fixes=S.fixes.filter(e=>e.id!==el.dataset.id);save();render()}},
+saveTargets(){const g=id=>Math.max(0,num(id)||0);S.currency=$('#tCur').value.trim();S.targets={daily:g('#tDay'),monthly:g('#tMon'),studyWeek:g('#tStu'),fixesMonth:g('#tFix')};save();render();toast('Targets saved')},
+export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,apiKey:''},null,2)],{type:'application/json'}));a.download='garage-log-'+today()+'.json';a.click()},
+import(){$('#file').click()},
+snap(){$('#fCam').click()},pick(){$('#fLib').click()},
+saveKey(){S.apiKey=$('#apiKey').value.trim();save();render();toast(S.apiKey?'Smart mode on':'Using quick scan')},
+delPart(el){if(confirm('Delete this photo?')){pDel(el.dataset.id);P=P.filter(x=>x.id!==el.dataset.id);render()}},
+async reId(el){const p=P.find(x=>x.id===el.dataset.id);if(!p)return;cur={img:p.img};render();
+  try{Object.assign(p,S.apiKey?await smart(p.img):await quick(p.img),{fail:false})}catch(e){p.does=e.u?e.message:'Could not identify this photo.';p.fail=true}
+  await pPut(p);justId=p.id;cur=null;render()}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&A[el.dataset.act]){try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}if(el.closest('summary'))e.preventDefault();A[el.dataset.act](el)}});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q')drawFixList();
+  if(e.target.dataset.skill){const s=S.skills.find(k=>k.id===e.target.dataset.skill);s.pct=+e.target.value;e.target.style.setProperty('--p',s.pct+'%');$('#p'+s.id).textContent=s.pct}});
+document.addEventListener('change',e=>{if(/^f(Cam|Lib)$/.test(e.target.id)&&e.target.files[0]){addPart(e.target.files[0]);e.target.value=''}
+  if(e.target.dataset.skill){save();render()}
+  if(e.target.id==='file'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.income))throw 0;S={...defaults(),...d,apiKey:S.apiKey,targets:{...defaults().targets,...d.targets}};save();render();toast('Backup restored')}catch(x){toast('That file is not a valid backup')}};r.readAsText(e.target.files[0])}});
+
+const order=['today','learn','fixes','parts','targets'];
+let P=[],cur=null,justId=null,net;
+const idb=new Promise((ok,no)=>{const r=indexedDB.open('garageLogImgs',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(m,f)=>idb.then(db=>new Promise((ok,no)=>{const t=db.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)}));
+const pPut=o=>tx('readwrite',s=>s.put(o)),pDel=id=>tx('readwrite',s=>s.delete(id));
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=no;im.src=u});
+const PARTS={'disc brake':['Brake disc (rotor)','The steel disc the pads clamp to slow the wheel.'],'car wheel':['Wheel and rim','Holds the tyre and bolts to the hub.'],'radiator':['Radiator','Cools the engine coolant with airflow.'],'grille':['Front grille','Lets air reach the radiator and protects it.'],'muffler':['Muffler (exhaust silencer)','Reduces exhaust noise.'],'oil filter':['Oil filter','Catches dirt and metal particles in engine oil.'],'spark plug':['Spark plug','Ignites the fuel and air mixture in a petrol engine.'],'horn':['Horn','Warning sound device.'],'car mirror':['Wing mirror','Shows what is beside and behind the car.'],'steering wheel':['Steering wheel','Lets the driver steer the front wheels.'],'odometer':['Instrument cluster','Shows distance, speed or engine readings.'],'speedometer':['Speedometer','Shows vehicle speed.']};
+const load=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+const bad=m=>Object.assign(new Error(m),{u:1});
+async function quick(img){
+  if(!net){try{await load('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await load('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js');net=await mobilenet.load({version:2,alpha:1})}catch(e){throw bad('The free scan needs an internet connection to load its model.')}}
+  const im=new Image();im.src=img;await im.decode();
+  for(const o of await net.classify(im,8)){const k=Object.keys(PARTS).find(k=>o.className.toLowerCase().split(',').some(n=>n.trim()===k));if(k)return{name:PARTS[k][0],conf:Math.round(o.probability*100),does:PARTS[k][1],src:'Quick scan'}}
+  return{name:'Not sure',does:'The quick scan only knows a few parts. Add an API key in Targets for accurate recognition of any part.',src:'Quick scan',fail:true}}
+async function smart(img){
+  let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':S.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:700,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:'You help an apprentice mechanic. Identify the car part in this photo. Reply with JSON only, no markdown: {"name":"","confidence":0-100,"does":"one sentence","location":"where it sits in the car","faults":["2-4 common failure signs"],"tip":"one practical tip"}. If it is not a car part, set name to "Not a car part".'}]}]})})}catch(e){throw bad('No connection. Check your internet and try again.')}
+  if(!r.ok)throw bad(r.status===401?'The API key was rejected. Check it in Targets.':'Recognition failed ('+r.status+'). Try again.');
+  const d=await r.json();let j;try{j=JSON.parse(d.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim())}catch(e){throw bad('The answer could not be read. Try again.')}
+  return{name:j.name||'Unknown part',conf:j.confidence,does:j.does,loc:j.location,faults:j.faults,tip:j.tip,src:'Claude'}}
+async function addPart(file){
+  try{const img=await shrink(file);cur={img};render();let res;
+    try{res=S.apiKey?await smart(img):await quick(img)}catch(e){res={name:'Unidentified part',does:e.u?e.message:'Could not identify this photo. Try again.',src:'Not identified',fail:true}}
+    const p={id:uid(),ts:Date.now(),date:today(),img,...res};await pPut(p);P.unshift(p);justId=p.id;cur=null;render();toast(res.fail?'Saved without a name':'Identified: '+res.name)
+  }catch(e){cur=null;render();toast('Could not read that photo')}}
+const tile=p=>`<details class="part"${p.id===justId?' open':''}><summary><img src="${p.img}" alt=""><div><b>${esc(p.name)}</b><small>${p.conf?p.conf+'% sure · ':''}${esc(p.src)} · ${p.date}</small></div><button class="x" data-act="delPart" data-id="${p.id}" aria-label="Delete photo">×</button></summary><div class="pd">${p.does?`<p>${esc(p.does)}</p>`:''}${p.loc?`<p><b>Where:</b> ${esc(p.loc)}</p>`:''}${p.faults&&p.faults.length?`<p><b>Failure signs:</b> ${p.faults.map(esc).join(', ')}</p>`:''}${p.tip?`<p><b>Tip:</b> ${esc(p.tip)}</p>`:''}${p.fail?`<button class="ghost" data-act="reId" data-id="${p.id}">Try again</button>`:''}</div></details>`;
+function vParts(){
+  return`<div class="card"><h2>Identify a part</h2><p class="sub" style="margin:0 0 12px">${S.apiKey?'Smart mode with Claude vision':'Quick scan on your phone. Add an API key in Targets for accurate results.'}</p><div class="row"><button data-act="snap">Take photo</button><button class="ghost" data-act="pick">Choose photo</button></div><input id="fCam" type="file" accept="image/*" capture="environment" hidden><input id="fLib" type="file" accept="image/*" hidden></div>
+${cur?`<div class="card"><h2>${S.apiKey?'Analysing with Claude':'Scanning on your phone'}</h2><div class="scan"><img src="${cur.img}" alt="Photo being analysed"></div><p class="sub" style="margin-top:8px">The first quick scan downloads a small model, so it can take a few seconds.</p></div>`:''}
+<div class="card"><h2>My parts (${P.length})</h2>${P.map(tile).join('')||'<div class="empty">No photos yet. Take a photo of a part to identify it.</div>'}</div>`}
+function go(n,dir=0){if(n===tab)return;tab=n;render(true,dir);scrollTo(0,0)}
+function animate(){
+  const sw=$('.sweep'),nd=$('.needle');
+  if(sw){sw.style.strokeDasharray='0 100';nd.style.transform='rotate(-90deg)';requestAnimationFrame(()=>requestAnimationFrame(()=>{sw.style.strokeDasharray=sw.dataset.to+' 100';nd.style.transform='rotate('+nd.dataset.to+'deg)'}))}
+  document.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,f=el.dataset.f==='m'?money:v=>Math.round(v),t0=performance.now();
+    (function step(t){const k=Math.min((t-t0)/900,1);el.textContent=f(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)})(t0)})
+}
+function render(fresh,dir=0){
+  document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
+  $('#nav').style.setProperty('--i',order.indexOf(tab));
+  const h=new Date().getHours();
+  $('#date').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' · '+new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  const v=$('#view');v.innerHTML={today:vToday,learn:vLearn,fixes:vFixes,parts:vParts,targets:vTargets}[tab]();
+  if(tab==='fixes')drawFixList();
+  if(fresh){[...v.children].forEach((c,i)=>c.style.setProperty('--i',i));v.style.setProperty('--dx',dir*30+'px');v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');animate()}
+}
+let tx0=0,ty0=0;
+document.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;ty0=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2&&!e.target.closest('input,select')){const n=order[order.indexOf(tab)+(dx<0?1:-1)];if(n)go(n,dx<0?1:-1)}},{passive:true});
+tx('readonly',s=>s.getAll()).then(r=>{P=r.sort((a,b)=>b.ts-a.ts);if(tab==='parts')render()}).catch(()=>{});
+render(true);
+</script>
+</body>
+</html>
